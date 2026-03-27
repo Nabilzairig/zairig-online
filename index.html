@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nabil Zairig — AI Tools & Work</title>
+<meta name="description" content="Nabil Zairig — Builder of AI-powered tools and workflows.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #111114;
+    --surface-2: #16161a;
+    --border: #222228;
+    --border-accent: #32323c;
+    --text: #edeae6;
+    --text-muted: #888694;
+    --text-dim: #4a4856;
+    --gold: #f0c040;
+    --blue: #40b0e0;
+    --green: #60d080;
+    --purple: #c060e0;
+    --coral: #e06040;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN */
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  /* SCROLL PROGRESS */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(to right, var(--gold), var(--blue));
+    z-index: 10001;
+    transition: width 0.1s linear;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 2px; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,12,0);
+    border-bottom: 1px solid transparent;
+    transition: background 0.4s, border-color 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(10,10,12,0.9);
+    backdrop-filter: blur(16px);
+    border-color: var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-logo em { font-style: italic; color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 10vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(240,192,64,0.05) 0%, transparent 65%);
+    top: -100px; right: -200px;
+    pointer-events: none;
+  }
+
+  .hero-bg-glow-2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(64,176,224,0.04) 0%, transparent 65%);
+    bottom: 100px; left: -100px;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 0.1s;
+  }
+
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(56px, 9vw, 120px);
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 0.25s;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--gold); }
+
+  .hero-role {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 0.4s;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 0.55s;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 0.7s;
+  }
+
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: #000;
+    border: 1px solid var(--gold);
+  }
+
+  .btn-primary:hover { background: #f5d060; transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-accent);
+  }
+
+  .btn-secondary:hover { color: var(--text); border-color: var(--text-dim); transform: translateY(-2px); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 10vw;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: slideUp 0.7s ease forwards 1s;
+    cursor: pointer;
+  }
+
+  .hero-scroll span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--border-accent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse { 0%,100%{width:40px;opacity:0.4} 50%{width:60px;opacity:1} }
+
+  /* SECTION BASE */
+  .section {
+    padding: 120px 10vw;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 200px;
+  }
+
+  /* WHO AM I */
+  #about {
+    padding: 120px 10vw;
+    position: relative;
+  }
+
+  .about-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-left h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 28px;
+  }
+
+  .about-left h2 em { font-style: italic; color: var(--gold); }
+
+  .about-left p {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .stat {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .stat-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .about-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .skill-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .skill-block:hover { border-color: var(--border-accent); transform: translateX(4px); }
+
+  .skill-block h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .skill-block p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .skill-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* TOOLS SECTION */
+  #tools {
+    padding: 120px 10vw;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tools-inner { max-width: 1200px; margin: 0 auto; }
+
+  .tools-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .tools-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .tools-header h2 em { font-style: italic; color: var(--gold); }
+
+  .tools-header p {
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 300px;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  /* TOOL CARD */
+  .tool-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .tool-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .tool-card-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(240,192,64,0.12);
+    color: var(--gold);
+    border: 1px solid rgba(240,192,64,0.2);
+  }
+
+  .tool-card-preview {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tool-card-icon {
+    font-family: 'Instrument Serif', serif;
+    font-size: 64px;
+    font-style: italic;
+    opacity: 0.15;
+    line-height: 1;
+    user-select: none;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .tool-card:hover .tool-card-icon { opacity: 0.25; transform: scale(1.05); }
+
+  .tool-card-glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .tool-card:hover .tool-card-glow { opacity: 1; }
+
+  .tool-card-body { padding: 24px 24px 20px; flex: 1; }
+
+  .tool-card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .tool-card-body h3 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .tool-card-body p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .tool-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .tool-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tool-card-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tool-card-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.2s;
+  }
+
+  .tool-card:hover .tool-card-link { gap: 12px; }
+
+  .tool-card-link-arrow {
+    font-size: 14px;
+    transition: transform 0.2s;
+  }
+
+  .tool-card:hover .tool-card-link-arrow { transform: translateX(4px); }
+
+  /* Coming soon card */
+  .tool-card.coming-soon {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .tool-card.coming-soon .tool-card-badge {
+    background: rgba(74,72,86,0.3);
+    color: var(--text-dim);
+    border-color: var(--border);
+  }
+
+  /* CONTACT / FOOTER */
+  #contact {
+    padding: 120px 10vw;
+    text-align: center;
+  }
+
+  .contact-inner { max-width: 600px; margin: 0 auto; }
+
+  #contact h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  #contact h2 em { font-style: italic; color: var(--gold); }
+
+  #contact p {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+
+  .footer {
+    padding: 32px 10vw;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text); }
+
+  /* ANIMATIONS */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .about-inner { grid-template-columns: 1fr; gap: 48px; }
+    .tools-header { flex-direction: column; align-items: flex-start; }
+    .tools-header p { text-align: left; max-width: none; }
+    nav { padding: 0 24px; }
+    .hero { padding: 0 6vw; }
+    #about, #tools, #contact { padding: 80px 6vw; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .about-stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Nabil <em>Zairig</em></a>
+  <ul class="nav-links">
+    <li><a href="#about" data-section="about">Who am I</a></li>
+    <li><a href="#tools" data-section="tools">My AI Tools</a></li>
+    <li><a href="#contact" data-section="contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-bg-glow-2"></div>
+
+  <div class="hero-eyebrow">Nabil Zairig — zairig.online</div>
+  <h1>Building with <em>AI,</em><br>directing with intent.</h1>
+  <p class="hero-role">Prompt engineer & AI workflow architect</p>
+  <p class="hero-desc">I build AI-powered tools and production workflows that turn ideas into deployable products. Each tool here is something I made, prompted, and shipped.</p>
+
+  <div class="hero-ctas">
+    <a href="#tools" class="btn btn-primary">View My AI Tools →</a>
+    <a href="#about" class="btn btn-secondary">Who am I</a>
+  </div>
+
+  <div class="hero-scroll" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- WHO AM I -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <div class="section-label">Who am I</div>
+      <h2>I bridge the gap between <em>ideas</em> and AI execution.</h2>
+      <p>I'm Nabil Zairig — I work at the intersection of business operations and artificial intelligence. My background is in running systems (ERP, production, logistics) but my obsession is with what AI can do when you give it proper direction.</p>
+      <p>I don't just use AI tools — I architect workflows around them. Every tool on this site started as a problem I wanted solved, and ended as something I can ship to the world.</p>
+
+      <div class="about-stats">
+        <div class="stat reveal">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Phase Pipelines</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">AI</div>
+          <div class="stat-label">First approach</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Tools incoming</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Code written by hand</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right reveal">
+      <div class="skill-block">
+        <h4><span class="skill-dot" style="background:var(--gold)"></span>AI Workflow Architecture</h4>
+        <p>Designing multi-step production pipelines that map AI tools to real business outcomes — from concept to deployed output.</p>
+      </div>
+      <div class="skill-block">
+        <h4><span class="skill-dot" style="background:var(--blue)"></span>Prompt Engineering</h4>
+        <p>Writing prompts that produce consistent, professional results across text, image, and video generation models.</p>
+      </div>
+      <div class="skill-block">
+        <h4><span class="skill-dot" style="background:var(--green)"></span>Business Systems</h4>
+        <p>ERP implementation, operations management, and process automation — the systems thinking that makes AI workflows actually work in production.</p>
+      </div>
+      <div class="skill-block">
+        <h4><span class="skill-dot" style="background:var(--purple)"></span>Rapid Deployment</h4>
+        <p>From idea to live product in hours, not weeks. GitHub, Vercel, VPS — whatever gets it shipped fastest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MY AI TOOLS -->
+<section id="tools">
+  <div class="tools-inner">
+    <div class="tools-header reveal">
+      <div>
+        <div class="section-label">My AI Tools</div>
+        <h2>Things I built<br>with <em>AI direction.</em></h2>
+      </div>
+      <p>Each tool is a complete workflow — not a demo. Click to open.</p>
+    </div>
+
+    <div class="tools-grid">
+
+      <!-- TOOL 1: HIGGSFIELD EXPERT -->
+      <a class="tool-card reveal" href="https://higgsfield-workflow.vercel.app" target="_blank" rel="noopener">
+        <div class="tool-card-badge">Live ↗</div>
+        <div class="tool-card-preview" style="background: linear-gradient(135deg, rgba(240,192,64,0.06) 0%, rgba(224,96,64,0.04) 100%);">
+          <div class="tool-card-glow" style="background: radial-gradient(circle at 50% 50%, rgba(240,192,64,0.08), transparent 70%)"></div>
+          <div class="tool-card-icon" style="color: var(--gold);">H</div>
+        </div>
+        <div class="tool-card-body">
+          <div class="tool-card-num">Tool / 001</div>
+          <h3>Higgsfield Expert</h3>
+          <p>A 6-phase, 24-step commercial production pipeline that maps Hollywood directing methodology onto every AI video tool inside Higgsfield. From blank brief to deployed ad.</p>
+          <div class="tool-tags">
+            <span class="tool-tag" style="background:rgba(240,192,64,0.08);color:var(--gold)">AI Video</span>
+            <span class="tool-tag" style="background:rgba(64,176,224,0.08);color:var(--blue)">Workflow</span>
+            <span class="tool-tag" style="background:rgba(224,96,64,0.08);color:var(--coral)">Production</span>
+            <span class="tool-tag" style="background:rgba(96,208,128,0.08);color:var(--green)">Interactive</span>
+          </div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="tool-card-link" style="color:var(--gold)">
+            Open tool <span class="tool-card-link-arrow">→</span>
+          </span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);">higgsfield-workflow.vercel.app</span>
+        </div>
+      </a>
+
+      <!-- PLACEHOLDER 2 -->
+      <div class="tool-card coming-soon">
+        <div class="tool-card-badge">Coming soon</div>
+        <div class="tool-card-preview" style="background: linear-gradient(135deg, rgba(64,176,224,0.04) 0%, rgba(192,96,224,0.03) 100%);">
+          <div class="tool-card-icon" style="color: var(--blue);">02</div>
+        </div>
+        <div class="tool-card-body">
+          <div class="tool-card-num">Tool / 002</div>
+          <h3>Next Tool</h3>
+          <p>Something is being built. Check back soon.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="tool-card-link" style="color:var(--text-dim)">In progress</span>
+        </div>
+      </div>
+
+      <!-- PLACEHOLDER 3 -->
+      <div class="tool-card coming-soon">
+        <div class="tool-card-badge">Coming soon</div>
+        <div class="tool-card-preview" style="background: linear-gradient(135deg, rgba(96,208,128,0.04) 0%, rgba(64,176,224,0.03) 100%);">
+          <div class="tool-card-icon" style="color: var(--green);">03</div>
+        </div>
+        <div class="tool-card-body">
+          <div class="tool-card-num">Tool / 003</div>
+          <h3>Next Tool</h3>
+          <p>Something is being built. Check back soon.</p>
+        </div>
+        <div class="tool-card-footer">
+          <span class="tool-card-link" style="color:var(--text-dim)">In progress</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner reveal">
+    <div class="section-label" style="justify-content:center">Contact</div>
+    <h2>Let's build something <em>together.</em></h2>
+    <p>Have a workflow you want to systematize? A tool you want built? Or just want to talk AI? I'm reachable.</p>
+    <a href="mailto:hello@zairig.online" class="btn btn-primary">hello@zairig.online</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>© 2026 Nabil Zairig — zairig.online</p>
+  <div class="footer-links">
+    <a href="https://github.com/Nabilzairig" target="_blank">GitHub</a>
+    <a href="#tools">Tools</a>
+    <a href="#about">About</a>
+  </div>
+</footer>
+
+<script>
+  // SCROLL PROGRESS
+  window.addEventListener('scroll', () => {
+    const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // NAV SCROLL STATE
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ACTIVE NAV LINK
+  const sections = ['about','tools','contact'];
+  const navLinks = document.querySelectorAll('.nav-links a[data-section]');
+
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector(`.nav-links a[data-section="${entry.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) sectionObserver.observe(el);
+  });
+
+  // SCROLL REVEAL
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // SMOOTH SCROLL FOR NAV LINKS
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
